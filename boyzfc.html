@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#030712">
+    <meta name="description" content="BOYZ FC — Live Arena Leaderboard for EA FC Mobile, DLS 26 and eFootball.">
+    <title>BOYZ FC — Ultimate Championship Hub</title>
+    <style>
+        /* ============================================================
+           THEME TOKENS
+           ============================================================ */
+        :root {
+            --bg-0: #030712;
+            --bg-1: #0a1228;
+            --bg-2: #0f172a;
+            --border: #1e40af;
+            --border-soft: rgba(30, 64, 175, 0.25);
+            --text: #ffffff;
+            --text-dim: #94a3b8;
+            --text-mute: #64748b;
+
+            --accent: #00e5ff;
+            --accent-soft: rgba(0, 229, 255, 0.15);
+
+            --gold:   #f59e0b;
+            --silver: #cbd5e1;
+            --bronze: #b45309;
+
+            --fc:  #f59e0b;
+            --dls: #3b82f6;
+            --efb: #ec4899;
+
+            --radius: 14px;
+            --shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            --transition: 200ms cubic-bezier(.4,0,.2,1);
+        }
+
+        /* ============================================================
+           BASE
+           ============================================================ */
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--bg-0);
+            color: var(--text);
+            font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, Helvetica, sans-serif;
+            padding: 32px 16px 64px;
+            background-image:
+                radial-gradient(circle at 50% 0%, #0f172a 0%, transparent 55%),
+                radial-gradient(circle at 100% 100%, #090d16 0%, var(--bg-0) 80%);
+            background-attachment: fixed;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ============================================================
+           HEADER (logo + title)
+           ============================================================ */
+        header {
+            text-align: center;
+            margin-bottom: 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeDown 600ms ease both;
+        }
+
+        .logo-container {
+            width: 180px;
+            height: auto;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 15px rgba(0, 229, 255, 0.6));
+            animation: logoGlow 3s ease-in-out infinite alternate;
+        }
+        @keyframes logoGlow {
+            0%   { filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.5));  transform: translateY(0); }
+            100% { filter: drop-shadow(0 0 22px rgba(0, 85, 255, 0.8)); transform: translateY(-5px); }
+        }
+
+        h1 {
+            color: var(--accent);
+            text-transform: uppercase;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            letter-spacing: 4px;
+            margin: 0;
+            font-weight: 900;
+            text-shadow: 0 0 15px rgba(0, 229, 255, 0.6), 0 0 30px rgba(0, 85, 255, 0.3);
+        }
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            text-transform: uppercase;
+            font-size: 1.05rem;
+            letter-spacing: 6px;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .motto {
+            color: #6366f1;
+            font-size: 0.9rem;
+            font-style: italic;
+            letter-spacing: 3px;
+            margin-top: 10px;
+        }
+
+        /* ============================================================
+           STATS STRIP
+           ============================================================ */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            transition: transform var(--transition), border-color var(--transition);
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+        }
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-mute);
+            font-weight: 700;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent);
+            text-shadow: 0 0 8px rgba(0, 229, 255, 0.35);
+            line-height: 1.1;
+        }
+        .stat-value.gold   { color: var(--gold);   text-shadow: 0 0 8px rgba(245, 158, 11, 0.4); }
+        .stat-value.silver { color: var(--silver); text-shadow: 0 0 8px rgba(203, 213, 225, 0.35); }
+
+        /* ============================================================
+           CONTROLS (search + filter chips)
+           ============================================================ */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chip {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-soft);
+            color: var(--text-dim);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+        .chip:hover { color: var(--text); border-color: var(--accent); }
+        .chip.active {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+        }
+        .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+        .search-wrap {
+            position: relative;
+            flex: 0 1 320px;
+            min-width: 220px;
+        }
+        .search-box {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-soft);
+            padding: 10px 36px 10px 16px;
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all var(--transition);
+            font-family: inherit;
+        }
+        .search-box::placeholder { color: var(--text-mute); }
+        .search-box:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.3);
+        }
+        .search-clear {
+            position: absolute;
+            right: 8px; top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--text-mute);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: none;
+        }
+        .search-clear.visible { display: inline-block; }
+        .search-clear:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+
+        /* ============================================================
+           TABLE
+           ============================================================ */
+        .table-container {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(12px);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            box-shadow: var(--shadow), inset 0 0 24px rgba(0, 229, 255, 0.04);
+            overflow: hidden;
+        }
+        .table-scroll { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            min-width: 1100px;
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            background: rgba(10, 17, 40, 0.95);
+            backdrop-filter: blur(8px);
+            color: var(--accent);
+            text-transform: uppercase;
+            font-size: 0.78rem;
+            letter-spacing: 1.3px;
+            font-weight: 700;
+            padding: 12px 8px;
+            border-bottom: 2px solid var(--border);
+            user-select: none;
+        }
+
+        .game-header {
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            padding: 14px 6px;
+            border-top: 2px solid var(--border);
+        }
+
+        .fc-header   { background-color: rgba(245, 158, 11, 0.10); color: #fcd34d; }
+        .dls-header  { background-color: rgba(59, 130, 246, 0.10); color: #93c5fd; }
+        .efb-header  { background-color: rgba(236, 72, 153, 0.10); color: #f9a8d4; }
+
+        thead th.sortable { cursor: pointer; }
+        thead th.sortable:hover { background: rgba(0, 229, 255, 0.08); }
+        thead th.sortable .arr {
+            display: inline-block;
+            margin-left: 4px;
+            opacity: 0.4;
+            font-size: 0.7rem;
+        }
+        thead th.sortable.asc  .arr { opacity: 1; }
+        thead th.sortable.desc .arr { opacity: 1; }
+
+        tbody td {
+            padding: 14px 10px;
+            border-bottom: 1px solid var(--border-soft);
+            color: #e2e8f0;
+        }
+
+        tbody tr {
+            transition: background var(--transition);
+            animation: rowIn 450ms ease both;
+        }
+        @keyframes rowIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        tbody tr:hover td { background: rgba(37, 99, 235, 0.10); }
+
+        /* Podium row tint */
+        tbody tr.podium-1 td { background: linear-gradient(90deg, rgba(245, 158, 11, 0.10), transparent 50%); }
+        tbody tr.podium-2 td { background: linear-gradient(90deg, rgba(203, 213, 225, 0.07), transparent 50%); }
+        tbody tr.podium-3 td { background: linear-gradient(90deg, rgba(180, 83, 9, 0.08), transparent 50%); }
+        tbody tr.podium-1:hover td { background: rgba(245, 158, 11, 0.18); }
+
+        /* ============================================================
+           RANK CELL
+           ============================================================ */
+        .rank-cell {
+            font-weight: 800;
+            font-size: 1.05rem;
+            white-space: nowrap;
+        }
+        .rank-1 { color: var(--gold);   font-size: 1.4rem; text-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
+        .rank-2 { color: var(--silver); font-size: 1.25rem; text-shadow: 0 0 10px rgba(203, 213, 225, 0.4); }
+        .rank-3 { color: var(--bronze); font-size: 1.15rem; text-shadow: 0 0 10px rgba(180, 83, 9, 0.4); }
+
+        .crown { display: inline-block; animation: crownFloat 2s ease-in-out infinite; }
+        @keyframes crownFloat {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-3px); }
+        }
+
+        .trend {
+            display: inline-block;
+            margin-left: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+        .trend.up   { color: #34d399; }
+        .trend.down { color: #f87171; }
+        .trend.same { color: var(--text-mute); }
+
+        /* ============================================================
+           PLAYER CELL
+           ============================================================ */
+        .player-cell {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-align: left;
+            padding-left: 16px;
+            min-width: 220px;
+        }
+
+        .pfp-wrapper {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+        }
+
+        .pfp, .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 2px solid var(--border);
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: var(--accent);
+            font-size: 0.9rem;
+            letter-spacing: 0;
+            line-height: 1;
+        }
+
+        tr.podium-1 .pfp, tr.podium-1 .avatar {
+            border-color: var(--gold);
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.55);
+        }
+        tr.podium-2 .pfp, tr.podium-2 .avatar {
+            border-color: var(--silver);
+            box-shadow: 0 0 12px rgba(203, 213, 225, 0.45);
+        }
+        tr.podium-3 .pfp, tr.podium-3 .avatar {
+            border-color: var(--bronze);
+            box-shadow: 0 0 12px rgba(180, 83, 9, 0.45);
+        }
+
+        .username {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 1.02rem;
+            white-space: nowrap;
+        }
+        .username mark {
+            background: rgba(0, 229, 255, 0.3);
+            color: var(--text);
+            padding: 0 2px;
+            border-radius: 3px;
+        }
+
+        .badges { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; }
+
+        .badge {
+            font-size: 0.62rem;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        .badge-fc  { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .badge-dls { background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+        .badge-efb { background: rgba(236, 72, 153, 0.18); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.4); }
+
+        /* ============================================================
+           SCORE COLUMNS
+           ============================================================ */
+        .stat-val { color: #e2e8f0; font-weight: 500; font-variant-numeric: tabular-nums; }
+        .stat-val.zero { color: var(--text-mute); }
+
+        .fc-col  { background-color: rgba(245, 158, 11, 0.02); }
+        .dls-col { background-color: rgba(59, 130, 246, 0.02); }
+        .efb-col { background-color: rgba(236, 72, 153, 0.02); }
+
+        .total-pts {
+            font-weight: 800;
+            color: var(--accent);
+            font-size: 1.25rem;
+            text-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
+            background-color: rgba(0, 229, 255, 0.04);
+        }
+
+        /* ============================================================
+           EDITABLE SCORES
+           ============================================================ */
+        body.edit-mode td[data-edit] { cursor: pointer; }
+        body.edit-mode td[data-edit]:hover {
+            outline: 2px dashed var(--accent);
+            outline-offset: -4px;
+            background: rgba(0, 229, 255, 0.10);
+        }
+        .score-input {
+            width: 56px;
+            background: var(--bg-1);
+            border: 2px solid var(--accent);
+            color: var(--text);
+            border-radius: 6px;
+            padding: 4px 6px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            font-family: inherit;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ============================================================
+           EMPTY STATE
+           ============================================================ */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-mute);
+        }
+        .empty-state h3 {
+            color: var(--text-dim);
+            margin: 0 0 8px;
+            font-weight: 700;
+        }
+        .empty-state p { margin: 0; font-size: 0.9rem; }
+
+        /* ============================================================
+           TOOLBAR
+           ============================================================ */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 18px;
+        }
+        .meta-line {
+            font-size: 0.75rem;
+            color: var(--text-mute);
+            letter-spacing: 0.5px;
+            margin-right: auto;
+        }
+        .btn {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border-soft);
+            color: var(--text-dim);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+        .btn:hover { color: var(--text); border-color: var(--accent); }
+        .btn.primary { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+        .btn.danger:hover { border-color: #f87171; color: #f87171; }
+
+        /* ============================================================
+           TOAST
+           ============================================================ */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--bg-2);
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 250ms ease;
+            z-index: 50;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ============================================================
+           MOBILE CARDS
+           ============================================================ */
+        @media (max-width: 720px) {
+            .table-scroll { display: none; }
+            .cards { display: grid; gap: 12px; padding: 12px; }
+            header h1 { font-size: 2rem; letter-spacing: 2px; }
+            .logo-container { width: 130px; }
+        }
+        @media (min-width: 721px) { .cards { display: none; } }
+
+        .card {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .card-head { display: flex; align-items: center; gap: 12px; }
+        .card-head .pfp-wrapper { width: 40px; height: 40px; }
+        .card-rank {
+            margin-left: auto;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--accent);
+        }
+        .card-rank.gold   { color: var(--gold); }
+        .card-rank.silver { color: var(--silver); }
+        .card-rank.bronze { color: var(--bronze); }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .card-stat {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+        }
+        .card-stat .label {
+            font-size: 0.62rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-mute);
+            font-weight: 700;
+        }
+        .card-stat .value {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+        .card-stat.fc  .value { color: #fbbf24; }
+        .card-stat.dls .value { color: #60a5fa; }
+        .card-stat.efb .value { color: #f472b6; }
+        .card-stat.total .value { color: var(--accent); text-shadow: 0 0 8px rgba(0, 229, 255, 0.4); }
+
+        /* ============================================================
+           A11Y
+           ============================================================ */
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <img src="logo.png" alt="BOYZ FC Shield" class="logo-container"
+                 onerror="this.onerror=null;this.src='https://images.prodia.com/d9b4b0ba-a75d-45df-9114-1e523f66f916.png'">
+            <h1>BOYZ FC</h1>
+            <div class="subtitle">Live Arena Leaderboard</div>
+            <div class="motto">PLAY TOGETHER • LEARN TOGETHER • WIN TOGETHER</div>
+        </header>
+
+        <section class="stats" id="stats" aria-label="Leaderboard statistics"></section>
+
+        <div class="controls">
+            <div class="filter-chips" role="tablist" aria-label="Filter leaderboard by game">
+                <button class="chip active" data-filter="all"  role="tab" aria-selected="true"><span class="dot"></span>All Games</button>
+                <button class="chip"        data-filter="fc"   role="tab" aria-selected="false"><span class="dot"></span>FC Mobile</button>
+                <button class="chip"        data-filter="dls"  role="tab" aria-selected="false"><span class="dot"></span>DLS 26</button>
+                <button class="chip"        data-filter="efb"  role="tab" aria-selected="false"><span class="dot"></span>eFootball</button>
+                <button class="chip"        data-filter="meta" role="tab" aria-selected="false"><span class="dot"></span>Quiz &amp; GOTD</button>
+            </div>
+
+            <div class="search-wrap">
+                <input type="search" id="search-input" class="search-box"
+                       placeholder="🔍 Search player username…" aria-label="Search player by username"
+                       autocomplete="off">
+                <button class="search-clear" id="search-clear" aria-label="Clear search">✕</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-scroll">
+                <table id="leaderboard" aria-label="Player leaderboard">
+                    <thead>
+                        <tr>
+                            <th class="sortable desc" rowspan="2" data-sort="rank">Rank <span class="arr">↓</span></th>
+                            <th rowspan="2">Player</th>
+                            <th class="game-header fc-header"  colspan="2">EA FC Mobile</th>
+                            <th class="game-header dls-header" colspan="2">DLS 26</th>
+                            <th class="game-header efb-header" colspan="2">eFootball</th>
+                            <th class="sortable" rowspan="2" data-sort="quiz">Quiz (×2) <span class="arr">↕</span></th>
+                            <th class="sortable" rowspan="2" data-sort="gotd">GOTD (×5) <span class="arr">↕</span></th>
+                            <th class="sortable" rowspan="2" data-sort="total">Total Pts <span class="arr">↕</span></th>
+                        </tr>
+                        <tr>
+                            <th class="fc-header">W</th>
+                            <th class="fc-header">D</th>
+                            <th class="dls-header">W</th>
+                            <th class="dls-header">D</th>
+                            <th class="efb-header">W</th>
+                            <th class="efb-header">D</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+            <div class="cards" id="cards" aria-label="Player cards (mobile)"></div>
+        </div>
+
+        <div class="toolbar">
+            <span class="meta-line" id="meta-line"></span>
+            <button class="btn"        id="btn-export">⬇ Export</button>
+            <button class="btn"        id="btn-import">⬆ Import</button>
+            <input type="file" id="file-import" accept="application/json" hidden>
+            <button class="btn"        id="btn-add">＋ Add Player</button>
+            <button class="btn primary" id="btn-edit">✎ Edit Mode</button>
+            <button class="btn danger" id="btn-reset">⟲ Reset</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+    /* ================================================================
+       BOYZ FC Leaderboard
+       - Data persisted in localStorage
+       - Inline editing when Edit Mode is on
+       - Sortable columns, filter chips, search with highlighting
+       - Export/Import JSON
+       ================================================================ */
+
+    const STORAGE_KEY  = 'boyzfc.leaderboard.v1';
+    const PREV_RK_KEY  = STORAGE_KEY + '.prevRanks';
+    const SCORING      = { win: 3, draw: 1, quiz: 2, gotd: 5 };
+    const PRO_THRESHOLD = 5;
+    const PODIUM_FILLER = ['🥇', '🥈', '🥉'];
+    const PODIUM_RANKS  = ['1st', '2nd', '3rd'];
+
+    /* ---- DEFAULT PLAYERS (cleaned of placeholder junk) ---------- */
+    const DEFAULT_PLAYERS = [
+        "onroyjoseph",   "silent_snniper", "tox.ic6712",   "adams2wavvy",
+        "rob_rosh",      "bullsharks3",    "nymr.10_",     "callmestann",
+        "cleo_metric",   "bby.drgn.416",   "kingmensley",  "teen_toxi",
+        "glenn_dans",    "reagan.m_o_b",   "_kelv_in.__",  "sylva_254",
+        "dant_e830",     "vick_y12",       "j_son.7",      "brayo_fx",
+        "alpha_crux",    "denno.01",       "m_u_f_c.fan",  "cris_ty.10",
+        "steevy_boy",    "dylan_254",      "f.c.b_leo",    "kevin_dr"
+    ].map(username => ({
+        username, pfp: 'placeholder.jpg',
+        fc_w: 0, fc_d: 0, dls_w: 0, dls_d: 0, efb_w: 0, efb_d: 0,
+        quiz: 0, gotd: 0
+    }));
+
+    /* ---- STATE -------------------------------------------------- */
+    let players = loadPlayers();
+    let prevRanks = loadPrevRanks();
+    let currentFilter = 'all';
+    let currentSort = { key: 'total', dir: 'desc' };
+    let currentSearch = '';
+
+    /* ---- PERSISTENCE -------------------------------------------- */
+    function loadPlayers() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return DEFAULT_PLAYERS;
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_PLAYERS;
+        } catch { return DEFAULT_PLAYERS; }
+    }
+    function savePlayers() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(players)); }
+        catch { toast('⚠ Could not save (storage full)'); }
+        updateMeta();
+    }
+    function loadPrevRanks() {
+        try { return JSON.parse(localStorage.getItem(PREV_RK_KEY) || '{}'); }
+        catch { return {}; }
+    }
+    function savePrevRanks(map) {
+        try { localStorage.setItem(PREV_RK_KEY, JSON.stringify(map)); }
+        catch {}
+    }
+
+    /* ---- HELPERS ------------------------------------------------ */
+    const $  = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+    const clamp = (n, min = 0) => Math.max(min, Number(n) || 0);
+
+    function initials(name) {
+        const parts = String(name).replace(/[^a-z0-9]/gi, ' ').trim().split(/\s+/);
+        if (!parts.length || !parts[0]) return '?';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    function escapeHtml(s) {
+        return String(s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function highlight(text, q) {
+        const safe = escapeHtml(text);
+        if (!q) return safe;
+        const eq = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return safe.replace(new RegExp(eq, 'gi'), m => `<mark>${m}</mark>`);
+    }
+
+    /* ---- SCORING ------------------------------------------------ */
+    function computeTotal(p) {
+        const fc  = (p.fc_w  || 0) * SCORING.win  + (p.fc_d  || 0) * SCORING.draw;
+        const dls = (p.dls_w || 0) * SCORING.win  + (p.dls_d || 0) * SCORING.draw;
+        const efb = (p.efb_w || 0) * SCORING.win  + (p.efb_d || 0) * SCORING.draw;
+        const meta = (p.quiz || 0) * SCORING.quiz + (p.gotd || 0) * SCORING.gotd;
+        return { fc, dls, efb, meta, total: fc + dls + efb + meta };
+    }
+    function gameTotal(p, filter) {
+        const s = computeTotal(p);
+        switch (filter) {
+            case 'fc':   return s.fc;
+            case 'dls':  return s.dls;
+            case 'efb':  return s.efb;
+            case 'meta': return s.meta;
+            default:     return s.total;
+        }
+    }
+
+    /* ---- RENDER ------------------------------------------------- */
+    function render() {
+        renderStats();
+        renderTable();
+        renderCards();
+        updateMeta();
+    }
+
+    function renderStats() {
+        const totals = players.reduce((a, p) => {
+            const s = computeTotal(p);
+            a.points += s.total; a.fc += s.fc; a.dls += s.dls; a.efb += s.efb;
+            return a;
+        }, { points: 0, fc: 0, dls: 0, efb: 0 });
+
+        const sorted = [...players].sort((a, b) => computeTotal(b).total - computeTotal(a).total);
+        const top = sorted[0], second = sorted[1];
+        const gap = top && second ? computeTotal(top).total - computeTotal(second).total : 0;
+
+        const cards = [
+            { label: 'Players',      value: players.length,                       klass: '' },
+            { label: 'Total Points', value: totals.points,                        klass: '' },
+            { label: 'Leader',       value: top ? escapeHtml(top.username) : '—', klass: 'gold' },
+            { label: 'Leader Gap',   value: '+' + gap,                             klass: '' }
+        ];
+        $('#stats').innerHTML = cards.map(c => `
+            <div class="stat-card">
+                <span class="stat-label">${c.label}</span>
+                <span class="stat-value ${c.klass}">${c.value}</span>
+            </div>
+        `).join('');
+    }
+
+    function rankedPlayers() {
+        const scored = players.map(p => ({ p, s: computeTotal(p) }));
+        const dir = currentSort.dir === 'asc' ? 1 : -1;
+        const key = currentSort.key;
+
+        scored.sort((a, b) => {
+            const av = key === 'total' ? a.s.total
+                     : key === 'quiz'  ? a.p.quiz || 0
+                     : key === 'gotd'  ? a.p.gotd || 0
+                     : key === 'rank'  ? gameTotal(a.p, currentFilter)
+                     : 0;
+            const bv = key === 'total' ? b.s.total
+                     : key === 'quiz'  ? b.p.quiz || 0
+                     : key === 'gotd'  ? b.p.gotd || 0
+                     : key === 'rank'  ? gameTotal(b.p, currentFilter)
+                     : 0;
+            if (av !== bv) return (av - bv) * dir;
+            return b.s.total - a.s.total;
+        });
+
+        let lastVal = null, lastRank = 0;
+        scored.forEach((row, i) => {
+            const v = key === 'rank' ? gameTotal(row.p, currentFilter) : row.s.total;
+            if (v === lastVal) row.rank = lastRank;
+            else { row.rank = i + 1; lastVal = v; lastRank = i + 1; }
+        });
+
+        return scored.filter(row => {
+            if (!currentSearch) return true;
+            return row.p.username.toLowerCase().includes(currentSearch);
+        });
+    }
+
+    function badgeHtml(p) {
+        const b = [];
+        if ((p.fc_w  || 0) >= PRO_THRESHOLD) b.push(`<span class="badge badge-fc">FC King</span>`);
+        if ((p.dls_w || 0) >= PRO_THRESHOLD) b.push(`<span class="badge badge-dls">DLS Pro</span>`);
+        if ((p.efb_w || 0) >= PRO_THRESHOLD) b.push(`<span class="badge badge-efb">eFB Master</span>`);
+        return b.length ? `<span class="badges">${b.join('')}</span>` : '';
+    }
+
+    function rankCellHtml(rank) {
+        if (rank === 1) return `<span class="rank-cell rank-1"><span class="crown">👑</span> 1</span>`;
+        if (rank === 2) return `<span class="rank-cell rank-2">🥈 2</span>`;
+        if (rank === 3) return `<span class="rank-cell rank-3">🥉 3</span>`;
+        return `<span class="rank-cell">${rank}</span>`;
+    }
+
+    function trendHtml(username, rank) {
+        const prev = prevRanks[username];
+        if (prev == null) return '';
+        if (prev === rank) return `<span class="trend same" title="No change">＝</span>`;
+        if (prev > rank) return `<span class="trend up" title="Up ${prev - rank}">▲${prev - rank}</span>`;
+        return `<span class="trend down" title="Down ${rank - prev}">▼${rank - prev}</span>`;
+    }
+
+    function avatarInner(p) {
+        const ini = initials(p.username);
+        if (p.pfp && p.pfp !== 'placeholder.jpg') {
+            return `<img src="${escapeHtml(p.pfp)}" alt="" class="pfp" loading="lazy"
+                     onerror="this.parentNode.textContent='${ini}'">`;
+        }
+        return ini;
+    }
+
+    function renderTable() {
+        const tbody = $('#table-body');
+        const rows = rankedPlayers();
+
+        if (!rows.length) {
+            tbody.innerHTML = `
+                <tr><td colspan="11">
+                    <div class="empty-state">
+                        <h3>No players match your filter</h3>
+                        <p>Try clearing the search box or switching to "All Games".</p>
+                    </div>
+                </td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = rows.map((row, i) => {
+            const p = row.p, s = row.s;
+            const podium = row.rank <= 3 ? `podium-${row.rank}` : '';
+            const animate = `style="animation-delay:${Math.min(i, 12) * 35}ms"`;
+
+            const numCell = (key, val) =>
+                `<td class="stat-val ${val === 0 ? 'zero' : ''}" data-edit="${key}" data-player="${escapeHtml(p.username)}">${val}</td>`;
+
+            return `
+                <tr class="${podium}" ${animate}>
+                    <td>${rankCellHtml(row.rank)}${trendHtml(p.username, row.rank)}</td>
+                    <td>
+                        <div class="player-cell">
+                            <div class="pfp-wrapper">
+                                <div class="avatar" aria-hidden="true">${avatarInner(p)}</div>
+                            </div>
+                            <span class="username">${highlight(p.username, currentSearch)}</span>
+                            ${badgeHtml(p)}
+                        </div>
+                    </td>
+                    ${numCell('fc_w',  p.fc_w  || 0)}
+                    ${numCell('fc_d',  p.fc_d  || 0)}
+                    ${numCell('dls_w', p.dls_w || 0)}
+                    ${numCell('dls_d', p.dls_d || 0)}
+                    ${numCell('efb_w', p.efb_w || 0)}
+                    ${numCell('efb_d', p.efb_d || 0)}
+                    <td class="stat-val ${(p.quiz || 0) === 0 ? 'zero' : ''}" data-edit="quiz" data-player="${escapeHtml(p.username)}">${p.quiz || 0}</td>
+                    <td class="stat-val ${(p.gotd || 0) === 0 ? 'zero' : ''}" data-edit="gotd" data-player="${escapeHtml(p.username)}">${p.gotd || 0}</td>
+                    <td class="total-pts">${s.total}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function renderCards() {
+        const rows = rankedPlayers();
+        const container = $('#cards');
+        if (!rows.length) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <h3>No players match your filter</h3>
+                    <p>Try clearing the search box.</p>
+                </div>`;
+            return;
+        }
+
+        container.innerHTML = rows.map(row => {
+            const p = row.p, s = row.s;
+            const rankCls = row.rank === 1 ? 'gold' : row.rank === 2 ? 'silver' : row.rank === 3 ? 'bronze' : '';
+            return `
+                <div class="card">
+                    <div class="card-head">
+                        <div class="pfp-wrapper">
+                            <div class="avatar" aria-hidden="true">${initials(p.username)}</div>
+                        </div>
+                        <span class="username">${highlight(p.username, currentSearch)}</span>
+                        ${badgeHtml(p)}
+                        <span class="card-rank ${rankCls}">${PODIUM_FILLER[row.rank - 1] || '#'}${row.rank}</span>
+                    </div>
+                    <div class="card-grid">
+                        <div class="card-stat fc"><div class="label">FC W/D</div><div class="value">${p.fc_w||0}/${p.fc_d||0}</div></div>
+                        <div class="card-stat dls"><div class="label">DLS W/D</div><div class="value">${p.dls_w||0}/${p.dls_d||0}</div></div>
+                        <div class="card-stat efb"><div class="label">eFB W/D</div><div class="value">${p.efb_w||0}/${p.efb_d||0}</div></div>
+                        <div class="card-stat"><div class="label">Quiz</div><div class="value">${p.quiz||0}</div></div>
+                        <div class="card-stat"><div class="label">GOTD</div><div class="value">${p.gotd||0}</div></div>
+                        <div class="card-stat total"><div class="label">Total</div><div class="value">${s.total}</div></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    /* ---- EVENTS ------------------------------------------------- */
+    function updateMeta() {
+        $('#meta-line').textContent = players.length
+            ? `${players.length} player${players.length === 1 ? '' : 's'} tracked`
+            : '';
+    }
+    function toast(msg) {
+        const el = $('#toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    // Filter chips
+    $$('.chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            $$('.chip').forEach(c => { c.classList.remove('active'); c.setAttribute('aria-selected', 'false'); });
+            chip.classList.add('active');
+            chip.setAttribute('aria-selected', 'true');
+            currentFilter = chip.dataset.filter;
+            currentSort = { key: 'rank', dir: 'desc' };
+            render();
+        });
+    });
+
+    // Search
+    const searchInput = $('#search-input');
+    const searchClear = $('#search-clear');
+    searchInput.addEventListener('input', () => {
+        currentSearch = searchInput.value.trim().toLowerCase();
+        searchClear.classList.toggle('visible', currentSearch.length > 0);
+        render();
+    });
+    searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        currentSearch = '';
+        searchClear.classList.remove('visible');
+        render();
+        searchInput.focus();
+    });
+
+    // Sortable headers
+    $$('th.sortable').forEach(th => {
+        th.addEventListener('click', () => {
+            const key = th.dataset.sort;
+            if (currentSort.key === key) {
+                currentSort.dir = currentSort.dir === 'desc' ? 'asc' : 'desc';
+            } else {
+                currentSort.key = key;
+                currentSort.dir = 'desc';
+            }
+            $$('th.sortable').forEach(t => {
+                t.classList.remove('asc', 'desc');
+                const arr = t.querySelector('.arr');
+                if (arr) arr.textContent = '↕';
+            });
+            th.classList.add(currentSort.dir);
+            th.querySelector('.arr').textContent = currentSort.dir === 'desc' ? '↓' : '↑';
+            render();
+        });
+    });
+
+    // Inline editing
+    document.addEventListener('click', e => {
+        if (!document.body.classList.contains('edit-mode')) return;
+        const td = e.target.closest('td[data-edit]');
+        if (!td || td.querySelector('input')) return;
+
+        const key = td.dataset.edit;
+        const username = td.dataset.player;
+        const player = players.find(p => p.username === username);
+        if (!player) return;
+
+        const current = Number(td.textContent.trim()) || 0;
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '0';
+        input.value = current;
+        input.className = 'score-input';
+
+        td.textContent = '';
+        td.appendChild(input);
+        input.focus();
+        input.select();
+
+        const commit = () => {
+            const next = clamp(input.value);
+            player[key] = next;
+            savePlayers();
+            render();
+            toast(`✓ ${username} • ${key} = ${next}`);
+        };
+        const cancel = () => render();
+
+        input.addEventListener('blur', commit);
+        input.addEventListener('keydown', ev => {
+            if (ev.key === 'Enter')  { ev.preventDefault(); input.blur(); }
+            if (ev.key === 'Escape') { input.removeEventListener('blur', commit); cancel(); }
+        });
+    });
+
+    // Edit Mode toggle
+    const setEditMode = (on) => {
+        document.body.classList.toggle('edit-mode', on);
+        $('#btn-edit').classList.toggle('primary', on);
+        $('#btn-edit').innerHTML = on ? '<span>✓</span> Done' : '<span>✎</span> Edit Mode';
+        toast(on ? '✎ Edit Mode ON — click any score to change' : '✓ Edit Mode OFF');
+    };
+    $('#btn-edit').addEventListener('click', () => setEditMode(!document.body.classList.contains('edit-mode')));
+
+    // Add player
+    $('#btn-add').addEventListener('click', () => {
+        const name = prompt('Enter new player username:');
+        if (!name) return;
+        const clean = name.trim();
+        if (!clean) return;
+        if (players.some(p => p.username.toLowerCase() === clean.toLowerCase())) {
+            toast('⚠ That username already exists');
+            return;
+        }
+        players.push({
+            username: clean, pfp: 'placeholder.jpg',
+            fc_w: 0, fc_d: 0, dls_w: 0, dls_d: 0, efb_w: 0, efb_d: 0,
+            quiz: 0, gotd: 0
+        });
+        savePlayers();
+        render();
+        toast(`＋ Added "${clean}"`);
+    });
+
+    // Reset
+    $('#btn-reset').addEventListener('click', () => {
+        if (!confirm('Reset ALL scores to zero? This cannot be undone.')) return;
+        const ranks = {};
+        [...players].sort((a, b) => computeTotal(b).total - computeTotal(a).total)
+            .forEach((p, i) => ranks[p.username] = i + 1);
+        savePrevRanks(ranks);
+        prevRanks = ranks;
+
+        players.forEach(p => {
+            p.fc_w = p.fc_d = p.dls_w = p.dls_d = p.efb_w = p.efb_d = p.quiz = p.gotd = 0;
+        });
+        savePlayers();
+        render();
+        toast('⟲ All scores reset');
+    });
+
+    // Export
+    $('#btn-export').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(players, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `boyzfc-leaderboard-${new Date().toISOString().slice(0,10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast('⬇ Exported JSON');
+    });
+
+    // Import
+    $('#btn-import').addEventListener('click', () => $('#file-import').click());
+    $('#file-import').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+            const text = await file.text();
+            const data = JSON.parse(text);
+            if (!Array.isArray(data)) throw new Error('Expected an array');
+            const cleaned = data.filter(p => p && typeof p.username === 'string').map(p => ({
+                username: p.username,
+                pfp: p.pfp || 'placeholder.jpg',
+                fc_w:  clamp(p.fc_w),  fc_d:  clamp(p.fc_d),
+                dls_w: clamp(p.dls_w), dls_d: clamp(p.dls_d),
+                efb_w: clamp(p.efb_w), efb_d: clamp(p.efb_d),
+                quiz:  clamp(p.quiz),  gotd:  clamp(p.gotd)
+            }));
+            if (!cleaned.length) throw new Error('No valid players found');
+            players = cleaned;
+            savePlayers();
+            render();
+            toast(`⬆ Imported ${cleaned.length} player${cleaned.length === 1 ? '' : 's'}`);
+        } catch (err) {
+            toast('⚠ Import failed: ' + err.message);
+        } finally {
+            e.target.value = '';
+        }
+    });
+
+    /* ---- BOOT --------------------------------------------------- */
+    function boot() {
+        const ranks = {};
+        [...players].sort((a, b) => computeTotal(b).total - computeTotal(a).total)
+            .forEach((p, i) => ranks[p.username] = i + 1);
+        prevRanks = ranks;
+        render();
+    }
+    window.addEventListener('DOMContentLoaded', boot);
+    </script>
+</body>
+</html>
